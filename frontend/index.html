@@ -435,6 +435,12 @@ const STATE = {
   result: null,
   overrides: {},
   statusFilter: "all",
+  activeTab: "ledger",
+  tradesLimit: 60,
+  calendarDirty: false,
+  dataAsof: "",
+  runCache: {},
+  runAbort: null,
   saveTimer: null,
   pollTimer: null
 };
@@ -702,8 +708,16 @@ function renderRebalDropdown(){
   sel.innerHTML = `<option value="">全部调仓日 (${events.length})</option>` +
     events.map(ev => `<option value="${ev.date}">${ev.date} (买${ev.buy_count}/卖${ev.sell_count})</option>`).join("");
   if (events.some(e => e.date === prev)) sel.value = prev;
+  STATE.calendarDirty = true;
+  if (STATE.activeTab === "calendar") renderRebalCalendar();
+}
 
-  $("rebalCalendarList").innerHTML = events.map(ev => {
+function renderRebalCalendar(){
+  const events = STATE.result?.rebalance_dates || [];
+  STATE.calendarDirty = false;
+  const box = $("rebalCalendarList");
+  const shown = events.slice(0, 120);
+  let html = shown.map(ev => {
     const acts = ev.actions.map(a => {
       const cls = a.type === "BUY" ? "ts10" : "off";
       const verb = a.type === "BUY" ? "买" : "卖";
@@ -717,11 +731,15 @@ function renderRebalDropdown(){
       <div class="rebal-actions">${acts}</div>
     </div>`;
   }).join("") || '<div class="muted" style="padding:18px;text-align:center">区间内无调仓记录</div>';
-
-  $("rebalCalendarList").querySelectorAll(".rebal-row").forEach(el => {
+  if (events.length > shown.length){
+    html += `<div class="muted" style="text-align:center;padding:10px;font-size:12px">已展示最近 ${shown.length} / ${events.length} 个调仓日（可通过台账下拉框筛选全部日期）</div>`;
+  }
+  box.innerHTML = html;
+  box.querySelectorAll(".rebal-row").forEach(el => {
     el.onclick = () => {
       $("filterRebalDate").value = el.getAttribute("data-rdate");
       switchTab("ledger");
+      STATE.tradesLimit = 60;
       renderTradesTable();
     };
   });
@@ -810,7 +828,8 @@ function renderTradesTable(){
     return;
   }
 
-  tb.innerHTML = filtered.map(t => {
+  const shown = filtered.slice(0, STATE.tradesLimit);
+  let rowsHtml = shown.map(t => {
     const buyVal = t.actual_buy_px != null ? t.actual_buy_px : "";
     const sellVal = t.actual_sell_px != null ? t.actual_sell_px : "";
     const shVal = t.actual_shares != null ? t.actual_shares : "";
@@ -852,8 +871,24 @@ function renderTradesTable(){
     </tr>`;
   }).join("");
 
-  tb.querySelectorAll("input").forEach(inp => {
-    inp.addEventListener("input", () => {
+  if (filtered.length > shown.length){
+    rowsHtml += `<tr><td colspan="7" style="text-align:center;padding:12px">
+      <button class="btn sm" id="btnShowMore">加载更多 (${shown.length} / ${filtered.length} 笔)</button>
+      <button class="btn ghost sm" id="btnShowAll">显示全部 (${filtered.length})</button>
+    </td></tr>`;
+  }
+  tb.innerHTML = rowsHtml;
+
+  const moreBtn = $("btnShowMore");
+  if (moreBtn) moreBtn.onclick = () => { STATE.tradesLimit += 80; renderTradesTable(); };
+  const allBtn = $("btnShowAll");
+  if (allBtn) allBtn.onclick = () => { STATE.tradesLimit = filtered.length; renderTradesTable(); };
+
+  if (!tb._bound){
+    tb._bound = true;
+    tb.addEventListener("input", e => {
+      const inp = e.target;
+      if (!inp || inp.tagName !== "INPUT") return;
       const tr = inp.closest("tr");
       const tid = tr.getAttribute("data-tid");
       const field = inp.getAttribute("data-field");
@@ -887,7 +922,7 @@ function renderTradesTable(){
       }
       scheduleSaveOverrides();
     });
-  });
+  }
 }
 
 function scheduleSaveOverrides(){
@@ -914,10 +949,14 @@ async function persistOverrides(quiet=false){
 }
 
 function switchTab(tab){
+  STATE.activeTab = tab;
   document.querySelectorAll("#mainTabs .tab").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === tab));
   ["ledger", "holdings", "calendar"].forEach(k => {
     $("pane-" + k).style.display = k === tab ? "block" : "none";
   });
+  if (tab === "calendar" && STATE.calendarDirty){
+    renderRebalCalendar();
+  }
 }
 
 function renderAll(){
@@ -987,30 +1026,58 @@ async function runCurrentStrategy(){
   const sid = $("strategySel").value;
   if (!sid) return;
   STATE.currentStrategyId = sid;
+  STATE.tradesLimit = 60;
+  const params = {
+    start_date: $("startDate").value || "2026-01-01",
+    end_date: $("endDate").value || "",
+    capital: Number($("capitalInp").value || 50000),
+    slip: Number($("slipInp").value || 0.2) / 100.0,
+    check_offset: Number($("offsetSel").value || 0)
+  };
+  if (STATE.runAbort){
+    STATE.runAbort.abort();
+    STATE.runAbort = null;
+  }
   const btn = $("btnRun");
+
+  const cKey = `${sid}|${params.start_date}|${params.end_date}|${params.capital}|${params.slip}|${params.check_offset}|${STATE.dataAsof}`;
+  if (STATE.runCache[cKey]){
+    btn.disabled = false;
+    btn.textContent = "运行策略";
+    STATE.result = STATE.runCache[cKey];
+    recomputeActualsLocal();
+    renderAll();
+    return;
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
+  STATE.runAbort = controller;
+
   btn.disabled = true;
   btn.textContent = "计算中...";
   try {
-    const params = {
-      start_date: $("startDate").value || "2026-01-01",
-      end_date: $("endDate").value || "",
-      capital: Number($("capitalInp").value || 50000),
-      slip: Number($("slipInp").value || 0.2) / 100.0,
-      check_offset: Number($("offsetSel").value || 0)
-    };
     const data = await api(`/api/strategies/${encodeURIComponent(sid)}/run`, {
       method: "POST",
-      body: JSON.stringify(params)
+      body: JSON.stringify(params),
+      signal: controller.signal
     });
+    if (controller.signal.aborted) return;
     STATE.result = data.result;
     STATE.overrides = data.overrides || {};
+    STATE.dataAsof = data.result?.regime?.asof || STATE.dataAsof;
+    STATE.runCache[cKey] = data.result;
     recomputeActualsLocal();
     renderAll();
   } catch (e){
-    toast("运行失败: " + e.message);
+    if (e.name !== "AbortError") toast("运行失败: " + e.message);
   } finally {
-    btn.disabled = false;
-    btn.textContent = "运行策略";
+    clearTimeout(timeoutId);
+    if (STATE.runAbort === controller){
+      STATE.runAbort = null;
+      btn.disabled = false;
+      btn.textContent = "运行策略";
+    }
   }
 }
 
@@ -1020,6 +1087,10 @@ async function refreshDataStatus(){
     const st = res.status || {};
     const d = st.data || {};
     const asof = d.asof || "未知";
+    if (d.asof && d.asof !== STATE.dataAsof){
+      STATE.dataAsof = d.asof;
+      STATE.runCache = {};
+    }
     const running = !!st.running;
     const pill = $("dataPill");
     pill.className = "pill" + (running ? " syncing" : "");

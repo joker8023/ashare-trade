@@ -51,6 +51,9 @@ MMF_ANN = 0.02
 
 _CTX_LOCK = threading.RLock()
 _CTX_CACHE: dict[str, Any] = {"mtime": None, "ctx": None}
+_SIM_LOCK = threading.RLock()
+_SIM_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
+_SIM_CACHE_MAX = 16
 
 
 def _filter_mainboard_mask(cols: pd.Index) -> np.ndarray:
@@ -176,8 +179,19 @@ def _prepare_context(market_data: Any) -> dict[str, Any]:
         micro_px = _build_microcap_index(dates, univ_mask, mcap, ret_fill0, st_mask, amt, seas)
         p15_total, panic_arr, micro_prev, ma15_prev = _build_p15_signal(micro_px)
         p15_2 = np.where(p15_total > 0, 2, 0)
+        val_base = (
+            univ_mask[None, :]
+            & (~st_mask)
+            & seas
+            & np.isfinite(mcap)
+            & (mcap > 0)
+            & np.isfinite(raw_c)
+            & (raw_c >= MIN_PRICE)
+            & (raw_c <= MAX_PRICE)
+        )
 
         ctx = {
+            "mtime": mtime,
             "dates": dates,
             "cols": cols,
             "codes": [str(c).zfill(6) for c in cols],
@@ -191,6 +205,7 @@ def _prepare_context(market_data: Any) -> dict[str, Any]:
             "trad": trad,
             "st_mask": st_mask,
             "seas": seas,
+            "val_base": val_base,
             "trad20_cnt": trad20_cnt,
             "adv20": adv20,
             "score_ts10": score_ts10,
@@ -205,6 +220,8 @@ def _prepare_context(market_data: Any) -> dict[str, Any]:
         if mtime is not None:
             _CTX_CACHE["mtime"] = mtime
             _CTX_CACHE["ctx"] = ctx
+            with _SIM_LOCK:
+                _SIM_CACHE.clear()
         return ctx
 
 
@@ -548,6 +565,7 @@ def simulate_ts10_lv_tp(
     univ_mask = ctx["univ_mask"]
     adj_c, raw_c, raw_c_ff = ctx["adj_c"], ctx["raw_c"], ctx["raw_c_ff"]
     mcap, ret, trad, st_mask, seas = ctx["mcap"], ctx["ret"], ctx["trad"], ctx["st_mask"], ctx["seas"]
+    val_base = ctx["val_base"]
     trad20_cnt, adv20 = ctx["trad20_cnt"], ctx["adv20"]
     p15_2 = ctx["p15_2"]
 
@@ -740,18 +758,8 @@ def simulate_ts10_lv_tp(
             has_empty = any(slots[s] is None for s in active_s)
             ranked = np.array([], dtype=int)
             if act > 0 and (is_chk or has_empty):
-                mc, sc, rc = mcap[si], cfg["score_mat"][si], raw_c[si]
-                val = (
-                    univ_mask
-                    & (~st_mask[si])
-                    & seas[si]
-                    & np.isfinite(mc)
-                    & (mc > 0)
-                    & np.isfinite(sc)
-                    & np.isfinite(rc)
-                    & (rc >= MIN_PRICE)
-                    & (rc <= MAX_PRICE)
-                )
+                mc, sc = mcap[si], cfg["score_mat"][si]
+                val = val_base[si] & np.isfinite(sc)
                 if cfg.get("min_trad20", 0) > 0:
                     val = val & (trad20_cnt[si] >= cfg["min_trad20"])
                 if cfg.get("min_adv20", 0.0) > 0:
@@ -1031,15 +1039,49 @@ def run_strategy(market_data: Any, params: dict[str, Any] | None = None) -> dict
     if params:
         p.update({k: v for k, v in params.items() if v is not None and v != ""})
 
+    sd = str(p["start_date"])
+    ed = str(p["end_date"])
+    cap = float(p["capital"])
+    sl = float(p["slip"])
+    off = int(p["check_offset"])
+    mtime = getattr(market_data, "mtime", None)
+
     ctx = _prepare_context(market_data)
+    cache_key = (mtime, sd, ed, cap, sl, off)
+    if mtime is not None:
+        with _SIM_LOCK:
+            cached = _SIM_CACHE.get(cache_key)
+            if cached is not None:
+                return {
+                    **cached,
+                    "trades": [dict(t) for t in cached["trades"]],
+                    "current_holdings": [dict(h) for h in cached["current_holdings"]],
+                }
+
     res = simulate_ts10_lv_tp(
         ctx,
-        start_date=str(p["start_date"]),
-        end_date=str(p["end_date"]),
-        init_cash=float(p["capital"]),
-        slip=float(p["slip"]),
-        check_offset=int(p["check_offset"]),
+        start_date=sd,
+        end_date=ed,
+        init_cash=cap,
+        slip=sl,
+        check_offset=off,
         clean_val=True,
     )
     res.pop("_ret_series", None)
+    if mtime is not None:
+        with _SIM_LOCK:
+            if len(_SIM_CACHE) >= _SIM_CACHE_MAX:
+                _SIM_CACHE.pop(next(iter(_SIM_CACHE)))
+            _SIM_CACHE[cache_key] = res
+            return {
+                **res,
+                "trades": [dict(t) for t in res["trades"]],
+                "current_holdings": [dict(h) for h in res["current_holdings"]],
+            }
     return res
+
+
+def prewarm(market_data: Any) -> None:
+    """Precompute factor context and common range presets in background at startup."""
+    for sd in ("2026-01-01", "2022-01-01", COMMON_START):
+        run_strategy(market_data, {**STRATEGY_META["default_params"], "start_date": sd})

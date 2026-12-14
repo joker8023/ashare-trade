@@ -17,7 +17,7 @@ from core.overrides import (
     load_overrides,
     save_overrides,
 )
-from runs import get_strategy, list_strategies
+from runs import discover_strategies, get_strategy, list_strategies
 
 FRONTEND_DIR = ROOT / "frontend"
 
@@ -166,13 +166,30 @@ class StrategyRequestHandler(BaseHTTPRequestHandler):
             _json_response(self, 500, {"ok": False, "error": str(e)})
 
 
+class ReusableThreadingHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+
 def create_server(host: str = "127.0.0.1", port: int = 8000) -> ThreadingHTTPServer:
-    return ThreadingHTTPServer((host, port), StrategyRequestHandler)
+    return ReusableThreadingHTTPServer((host, port), StrategyRequestHandler)
+
+
+def _prewarm_strategies() -> None:
+    try:
+        md = DEFAULT_LOADER.load()
+        for mod in discover_strategies().values():
+            fn = getattr(mod, "prewarm", None)
+            if callable(fn):
+                fn(md)
+    except Exception:
+        pass
 
 
 def serve_forever(host: str = "127.0.0.1", port: int = 8000, enable_scheduler: bool = True) -> None:
     if enable_scheduler:
         DEFAULT_UPDATER.start_scheduler()
+    threading.Thread(target=_prewarm_strategies, name="StrategyPrewarm", daemon=True).start()
     srv = create_server(host=host, port=port)
     print(f"AShare Trade server listening on http://{host}:{port}", flush=True)
     if enable_scheduler:

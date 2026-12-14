@@ -3,21 +3,30 @@ from __future__ import annotations
 
 import importlib.util
 import sys
+import threading
 from pathlib import Path
 from typing import Any
 
 RUNS_DIR = Path(__file__).resolve().parent
+_MOD_LOCK = threading.RLock()
+_MOD_CACHE: dict[Path, tuple[float, Any]] = {}
 
 
 def _load_module(path: Path) -> Any:
-    mod_name = f"runs.{path.stem}"
-    spec = importlib.util.spec_from_file_location(mod_name, path)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"Cannot load strategy module: {path}")
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[mod_name] = mod
-    spec.loader.exec_module(mod)
-    return mod
+    mtime = path.stat().st_mtime
+    with _MOD_LOCK:
+        cached = _MOD_CACHE.get(path)
+        if cached is not None and cached[0] == mtime:
+            return cached[1]
+        mod_name = f"runs.{path.stem}"
+        spec = importlib.util.spec_from_file_location(mod_name, path)
+        if spec is None or spec.loader is None:
+            raise ImportError(f"Cannot load strategy module: {path}")
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[mod_name] = mod
+        spec.loader.exec_module(mod)
+        _MOD_CACHE[path] = (mtime, mod)
+        return mod
 
 
 def discover_strategies() -> dict[str, Any]:

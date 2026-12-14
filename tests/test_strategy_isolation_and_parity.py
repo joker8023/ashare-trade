@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from core.data_loader import DEFAULT_LOADER, ROOT
-from runs import list_strategies
+from runs import get_strategy, list_strategies
 from runs.ts10_lv_tp import COMMON_START, _prepare_context, simulate_ts10_lv_tp
 
 
@@ -28,6 +28,11 @@ class TestStrategyIsolationAndParity(unittest.TestCase):
         strategies = list_strategies()
         ids = [s["id"] for s in strategies]
         self.assertEqual(ids, ["ts10_lv_tp"])
+
+    def test_strategy_module_cached_across_calls(self) -> None:
+        m1 = get_strategy("ts10_lv_tp")
+        m2 = get_strategy("ts10_lv_tp")
+        self.assertIs(m1, m2)
 
     def test_runs_strategies_have_zero_cross_or_archive_imports(self) -> None:
         runs_dir = ROOT / "runs"
