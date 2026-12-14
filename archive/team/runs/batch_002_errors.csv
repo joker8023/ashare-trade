@@ -1,0 +1,23 @@
+id,group,error,trace,selector,exit
+b001_g10_amihud_N5_R30_ts12_idx905ma20bond,G10_timing,ValueError: timing.out_asset 非法: 511880,"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 152, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1148, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 445, in normalize_spec
+    raise ValueError(f""timing.out_asset 非法: {timing['out_asset']}"")
+ValueError: timing.out_asset 非法: 511880
+","{""type"": ""amihud"", ""n"": 5, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": false, ""exclude_bj"": true, ""exclude_chinext"": false, ""price_min"": null, ""price_max"": null, ""params"": {}}","{""trailing_stop"": 0.12, ""fixed_stop"": null, ""take_profit"": null, ""trailing_take"": null, ""max_hold_days"": null}"
+b001_g10_amihud_N10_R30_ts10_idx852ma15bond,G10_timing,ValueError: timing.out_asset 非法: 511880,"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 152, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1148, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 445, in normalize_spec
+    raise ValueError(f""timing.out_asset 非法: {timing['out_asset']}"")
+ValueError: timing.out_asset 非法: 511880
+","{""type"": ""amihud"", ""n"": 10, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": false, ""exclude_bj"": true, ""exclude_chinext"": false, ""price_min"": null, ""price_max"": null, ""params"": {}}","{""trailing_stop"": 0.1, ""fixed_stop"": null, ""take_profit"": null, ""trailing_take"": null, ""max_hold_days"": null}"

@@ -1,0 +1,15 @@
+.git/
+.gitignore
+.venv/
+.agents/
+.dsh/
+.env
+.DS_Store
+__pycache__/
+*.pyc
+archive/
+data/
+state/
+tests/
+*.pkl
+*.log

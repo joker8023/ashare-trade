@@ -1,0 +1,243 @@
+id,group,error,trace,selector,exit
+b007_G3_value_ep_N10_R60_exp90,G3_value,ValueError: 未知 selector: 'value_ep',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'value_ep'
+","{""type"": ""value_ep"", ""n"": 10, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""data"": ""value_em"", ""winsor"": ""cross_section_p1_p99""}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": 0.5, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G3_value_ep_N20_R60_exp60,G3_value,ValueError: 未知 selector: 'value_ep',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'value_ep'
+","{""type"": ""value_ep"", ""n"": 20, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""data"": ""value_em"", ""winsor"": ""cross_section_p1_p99""}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": 0.5, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G3_value_bp_N10_R60_exp90,G3_value,ValueError: 未知 selector: 'value_bp',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'value_bp'
+","{""type"": ""value_bp"", ""n"": 10, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""data"": ""value_em"", ""winsor"": ""cross_section_p1_p99""}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": 0.5, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G3_value_bp_N20_R60_exp60,G3_value,ValueError: 未知 selector: 'value_bp',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'value_bp'
+","{""type"": ""value_bp"", ""n"": 20, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""data"": ""value_em"", ""winsor"": ""cross_section_p1_p99""}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": 0.5, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G3_value_sp_N10_R60_exp90,G3_value,ValueError: 未知 selector: 'value_sp',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'value_sp'
+","{""type"": ""value_sp"", ""n"": 10, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""data"": ""value_em"", ""winsor"": ""cross_section_p1_p99""}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": 0.5, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G3_value_sp_N20_R60_exp60,G3_value,ValueError: 未知 selector: 'value_sp',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'value_sp'
+","{""type"": ""value_sp"", ""n"": 20, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""data"": ""value_em"", ""winsor"": ""cross_section_p1_p99""}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": 0.5, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G4_etf_510300_MA20,G4_etf_rotation,ValueError: 未知 selector: 'etf_ma',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'etf_ma'
+","{""type"": ""etf_ma"", ""n"": 1, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""code"": ""510300"", ""ma"": 20, ""asset"": ""etf""}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": null, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G4_etf_510300_MA60,G4_etf_rotation,ValueError: 未知 selector: 'etf_ma',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'etf_ma'
+","{""type"": ""etf_ma"", ""n"": 1, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""code"": ""510300"", ""ma"": 60, ""asset"": ""etf""}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": null, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G4_etf_510500_MA20,G4_etf_rotation,ValueError: 未知 selector: 'etf_ma',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'etf_ma'
+","{""type"": ""etf_ma"", ""n"": 1, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""code"": ""510500"", ""ma"": 20, ""asset"": ""etf""}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": null, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G4_etf_510500_MA60,G4_etf_rotation,ValueError: 未知 selector: 'etf_ma',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'etf_ma'
+","{""type"": ""etf_ma"", ""n"": 1, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""code"": ""510500"", ""ma"": 60, ""asset"": ""etf""}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": null, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G4_etf_159915_MA20,G4_etf_rotation,ValueError: 未知 selector: 'etf_ma',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'etf_ma'
+","{""type"": ""etf_ma"", ""n"": 1, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""code"": ""159915"", ""ma"": 20, ""asset"": ""etf""}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": null, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G4_etf_159915_MA60,G4_etf_rotation,ValueError: 未知 selector: 'etf_ma',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'etf_ma'
+","{""type"": ""etf_ma"", ""n"": 1, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""code"": ""159915"", ""ma"": 60, ""asset"": ""etf""}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": null, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G4_etf_510300_mom60,G4_etf_rotation,ValueError: 未知 selector: 'etf_mom',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'etf_mom'
+","{""type"": ""etf_mom"", ""n"": 1, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""code"": ""510300"", ""lookback"": 60}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": null, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G4_etf_510500_mom60,G4_etf_rotation,ValueError: 未知 selector: 'etf_mom',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'etf_mom'
+","{""type"": ""etf_mom"", ""n"": 1, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""code"": ""510500"", ""lookback"": 60}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": null, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G4_etf_510300_MA20_bond,G4_etf_rotation,ValueError: 未知 selector: 'etf_ma',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'etf_ma'
+","{""type"": ""etf_ma"", ""n"": 1, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""code"": ""510300"", ""ma"": 20}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": null, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G4_etf_159915_MA20_bond,G4_etf_rotation,ValueError: 未知 selector: 'etf_ma',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'etf_ma'
+","{""type"": ""etf_ma"", ""n"": 1, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""code"": ""159915"", ""ma"": 20}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": null, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G5_ind_mom_top3_R20,G5_industry_event,ValueError: 未知 selector: 'industry_momentum',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'industry_momentum'
+","{""type"": ""industry_momentum"", ""n"": 3, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""top_k"": 3, ""lookback"": 20, ""map"": ""industry_map""}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": 0.5, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G5_ind_mom_top3_R60,G5_industry_event,ValueError: 未知 selector: 'industry_momentum',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'industry_momentum'
+","{""type"": ""industry_momentum"", ""n"": 3, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""top_k"": 3, ""lookback"": 60, ""map"": ""industry_map""}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": 0.5, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G5_amount_spike_R5,G5_industry_event,ValueError: 未知 selector: 'amount_spike',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'amount_spike'
+","{""type"": ""amount_spike"", ""n"": 5, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""mult"": 3.0}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": null, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G5_amount_spike_R10,G5_industry_event,ValueError: 未知 selector: 'amount_spike',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'amount_spike'
+","{""type"": ""amount_spike"", ""n"": 5, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""mult"": 3.0}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": null, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G5_gap_down_R5,G5_industry_event,ValueError: 未知 selector: 'gap_event',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'gap_event'
+","{""type"": ""gap_event"", ""n"": 5, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""thresh"": -0.03, ""direction"": ""down""}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": null, ""trailing_take"": null, ""max_hold_days"": null}"
+b007_G5_breakout20_R10,G5_industry_event,ValueError: 未知 selector: 'breakout_event',"Traceback (most recent call last):
+  File ""/Users/joker/coding/ashare-trade/team/run_batch.py"", line 164, in run_batch
+    r = H.run_spec(sp, variants=tuple(variants))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 1400, in run_spec
+    cfg = normalize_spec(spec)
+          ^^^^^^^^^^^^^^^^^^^^
+  File ""/Users/joker/coding/ashare-trade/team/harness.py"", line 450, in normalize_spec
+    raise ValueError(f""未知 selector: {stype!r}"")
+ValueError: 未知 selector: 'breakout_event'
+","{""type"": ""breakout_event"", ""n"": 5, ""size_range"": [0.05, 0.3], ""min_adv"": 5000000, ""exclude_star"": true, ""exclude_bj"": true, ""exclude_chinext"": true, ""price_min"": null, ""price_max"": null, ""params"": {""lookback"": 20}}","{""trailing_stop"": null, ""fixed_stop"": null, ""take_profit"": null, ""trailing_take"": null, ""max_hold_days"": null}"

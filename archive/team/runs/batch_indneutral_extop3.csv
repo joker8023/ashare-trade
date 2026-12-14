@@ -1,0 +1,4 @@
+id,top3_codes,fresh_total_base,fresh_mdd_base,fresh_wp_base,fresh_top3_share,fresh_total_exTop3,fresh_mdd_exTop3,fresh_wp_exTop3,retain_ratio,verdict
+ind_N6_R30_TP45_neu60,002141|002058|002199,0.1239,-0.1509,0.3333,2.0244,-0.0808,-0.2042,0.1667,-0.653,FAIL
+ind_N6_R30_TP50_neu60,002141|002058|002199,0.0928,-0.1508,0.3333,2.5074,-0.0808,-0.2042,0.1667,-0.871,FAIL
+ind_N6_R30_none_neu60,002141|002058|000908,0.0808,-0.1507,0.3333,2.6326,-0.0320,-0.1723,0.3333,-0.396,FAIL
