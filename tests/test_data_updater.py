@@ -7,7 +7,12 @@ from datetime import date, datetime
 import numpy as np
 import pandas as pd
 
-from core.data_updater import CST_TZ, apply_daily_updates_to_pivots, target_closed_date
+from core.data_updater import (
+    CST_TZ,
+    apply_daily_updates_to_pivots,
+    parse_tencent_quote_lines,
+    target_closed_date,
+)
 
 
 class TestDataUpdater(unittest.TestCase):
@@ -70,6 +75,25 @@ class TestDataUpdater(unittest.TestCase):
 
         # 000003 dirty price cleaned to NaN
         self.assertTrue(np.isnan(new_piv["close"]["000003"].iloc[2]))
+
+    def test_parse_tencent_quote_lines_filters_stale_dates(self) -> None:
+        sample = (
+            'v_sh600796="1~钱江生化~600796~4.49~4.47~4.48~33113~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0'
+            '~20261214153748~0.02~0.45~4.53~4.45~4.49/33113/14844197~33113~1484~1.06";\n'
+            'v_sz000001="1~平安银行~000001~10.50~10.50~10.50~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0'
+            '~20261211150000~0.00~0.00~10.50~10.50~10.50/0/0~0~0~0";\n'
+        )
+        rows = parse_tencent_quote_lines(sample, "20261214")
+        self.assertEqual(len(rows), 1)
+        r = rows[0]
+        self.assertEqual(r["code"], "600796")
+        self.assertEqual(r["close"], 4.49)
+        self.assertEqual(r["pre_close"], 4.47)
+        self.assertEqual(r["open"], 4.48)
+        self.assertEqual(r["high"], 4.53)
+        self.assertEqual(r["low"], 4.45)
+        self.assertEqual(r["vol"], 33113.0)
+        self.assertAlmostEqual(r["amount"], 14844.197, places=3)
 
 
 if __name__ == "__main__":

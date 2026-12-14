@@ -11,6 +11,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+import requests
 
 from core.data_loader import DATA_DIR, DEFAULT_LOADER, ROOT
 
@@ -260,12 +261,88 @@ def _update_index_000852(pro: Any, start_ds: str, end_ds: str) -> None:
         except Exception:
             new_s = None
 
+    # If today's date isn't in Tushare/Sina index yet, check Tencent realtime quote for sh000852
+    today_ds = now_cst().strftime("%Y%m%d")
+    if (new_s is None or pd.Timestamp(today_ds) not in new_s.index) and start_ds <= today_ds <= end_ds:
+        try:
+            r = requests.get("https://qt.gtimg.cn/q=sh000852", timeout=10)
+            parts = r.text.strip().split("~")
+            if len(parts) > 30 and str(parts[30]).startswith(today_ds):
+                px = float(parts[3])
+                if np.isfinite(px) and px > 0:
+                    t_s = pd.Series([px], index=[pd.Timestamp(today_ds)], dtype=float)
+                    new_s = t_s if new_s is None else pd.concat([new_s, t_s])
+        except Exception:
+            pass
+
     if new_s is not None and len(new_s) > 0:
         merged = pd.concat([old_idx, new_s])
         merged = merged[~merged.index.duplicated(keep="last")].sort_index()
         tmp = idx_path.with_suffix(".tmp")
         merged.to_pickle(tmp)
         os.replace(tmp, idx_path)
+
+
+def parse_tencent_quote_lines(text: str, target_ds: str) -> list[dict[str, Any]]:
+    """Parse qt.gtimg.cn batch response into Tushare-compatible daily rows for target_ds."""
+    rows: list[dict[str, Any]] = []
+    for line in text.splitlines():
+        if "~" not in line:
+            continue
+        parts = line.split("~")
+        if len(parts) < 38:
+            continue
+        ts_val = str(parts[30]).strip()
+        if not ts_val.startswith(target_ds):
+            continue
+        code = str(parts[2]).strip().zfill(6)
+        try:
+            close = float(parts[3])
+            pre_close = float(parts[4])
+            open_px = float(parts[5])
+            vol = float(parts[6])
+            high = float(parts[33])
+            low = float(parts[34])
+            amt_yuan = None
+            if "/" in parts[35]:
+                seg = parts[35].split("/")
+                if len(seg) >= 3:
+                    amt_yuan = float(seg[2])
+            if amt_yuan is None:
+                amt_yuan = float(parts[37]) * 10000.0
+        except (ValueError, TypeError):
+            continue
+        if close <= 0 or open_px <= 0 or vol <= 0:
+            continue
+        rows.append(
+            {
+                "code": code,
+                "trade_date": target_ds,
+                "open": open_px,
+                "high": high if high > 0 else max(open_px, close),
+                "low": low if low > 0 else min(open_px, close),
+                "close": close,
+                "pre_close": pre_close if pre_close > 0 else np.nan,
+                "vol": vol,
+                "amount": amt_yuan / 1000.0,  # Tushare unit: 1,000 RMB
+            }
+        )
+    return rows
+
+
+def fetch_tencent_daily_snapshot(codes: pd.Index, target_ds: str, chunk_size: int = 250) -> pd.DataFrame:
+    """Fetch same-day post-close full market snapshot from Tencent when Tushare lags."""
+    syms = [("sh" if str(c).startswith(("6", "9")) else "sz") + str(c).zfill(6) for c in codes]
+    all_rows: list[dict[str, Any]] = []
+    sess = requests.Session()
+    for i in range(0, len(syms), chunk_size):
+        batch = ",".join(syms[i : i + chunk_size])
+        r = sess.get(f"https://qt.gtimg.cn/q={batch}", timeout=12)
+        r.raise_for_status()
+        all_rows.extend(parse_tencent_quote_lines(r.text, target_ds))
+    if len(all_rows) < 1000:
+        return pd.DataFrame()
+    return pd.DataFrame(all_rows)
 
 
 class DataUpdater:
@@ -340,6 +417,9 @@ class DataUpdater:
             cand_dates = self._candidate_dates(pro, last_dt + timedelta(days=1), end_dt)
             daily_by_date: dict[str, pd.DataFrame] = {}
             shares_by_date: dict[str, pd.Series] = {}
+            now_dt = now_cst()
+            today_ds = now_dt.strftime("%Y%m%d")
+            market_closed_today = now_dt.hour > 15 or (now_dt.hour == 15 and now_dt.minute >= 5)
 
             for ds in cand_dates:
                 cache_f = DAILY_CACHE_DIR / f"{ds}.pkl"
@@ -374,6 +454,12 @@ class DataUpdater:
                         tmp = cache_f.with_name(cache_f.name + ".tmp")
                         df.to_pickle(tmp)
                         os.replace(tmp, cache_f)
+                    elif ds == today_ds and (market_closed_today or force_today):
+                        # Tushare daily bars often publish 30-90 mins after 15:00 close; fall back to Tencent batch quotes
+                        try:
+                            df = fetch_tencent_daily_snapshot(md.cols, ds)
+                        except Exception:
+                            df = None
                     time.sleep(0.15)
 
                 if df is not None and len(df) > 0:
