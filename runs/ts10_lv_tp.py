@@ -274,6 +274,252 @@ def _top_candidates(ctx: dict[str, Any], si: int, leg_cfg: dict[str, Any], top_k
     return out
 
 
+def _next_weekday_str(dt: pd.Timestamp) -> str:
+    cur = dt + pd.Timedelta(days=1)
+    while cur.weekday() >= 5:
+        cur += pd.Timedelta(days=1)
+    return str(cur.date())
+
+
+def _build_next_day_plan(
+    ctx: dict[str, Any],
+    last_idx: int,
+    start_i: int,
+    check_offset: int,
+    slip: float,
+    legs: list[tuple[range, dict[str, Any]]],
+    slots: list[list[Any] | None],
+    cash: float,
+    nav_last: float,
+    next_on: bool,
+) -> dict[str, Any]:
+    """Preview exact next-trading-day buy/sell/hold instructions based on last_idx close."""
+    dates = ctx["dates"]
+    codes = ctx["codes"]
+    names = ctx["names"]
+    adj_c, raw_c, raw_c_ff = ctx["adj_c"], ctx["raw_c"], ctx["raw_c_ff"]
+    mcap, univ_mask = ctx["mcap"], ctx["univ_mask"]
+    st_mask, seas = ctx["st_mask"], ctx["seas"]
+    trad20_cnt, adv20 = ctx["trad20_cnt"], ctx["adv20"]
+
+    next_i = last_idx + 1
+    next_is_chk = ((next_i - start_i) % CHECK_EVERY) == (check_offset % CHECK_EVERY)
+    next_date_est = _next_weekday_str(dates[last_idx])
+
+    def sell_cost(v: float) -> float:
+        return max(5.0, v * 0.00025) + v * (0.0005 + slip)
+
+    def buy_cost(v: float) -> float:
+        return max(5.0, v * 0.00025) + v * slip
+
+    sim_slots: list[list[Any] | None] = [list(p) if p is not None else None for p in slots]
+    est_cash = float(cash)
+    sells: list[dict[str, Any]] = []
+    buys: list[dict[str, Any]] = []
+    holds: list[dict[str, Any]] = []
+    sold_indices: set[int] = set()
+
+    # 1) TP / SL + P15 timing exit
+    leg_state: list[tuple[list[int], dict[str, Any], int]] = []
+    for s_rng, cfg in legs:
+        s_list = list(s_rng)
+        act = cfg["n_slots"] if next_on else 0
+        leg_state.append((s_list, cfg, act))
+
+        sl, tp = cfg.get("stop_loss"), cfg.get("take_profit")
+        if sl is not None or tp is not None:
+            for s in s_list:
+                pos = sim_slots[s]
+                if pos is None:
+                    continue
+                j, sh, ep, pk, td = pos
+                ap = adj_c[last_idx, j]
+                ref_px = float(raw_c_ff[last_idx, j])
+                if np.isfinite(ap) and ap > 0:
+                    pnl = ap / ep - 1.0
+                    reason = None
+                    if sl is not None and pnl <= sl:
+                        reason = f"触发止损({sl*100:.0f}%)"
+                    elif tp is not None and pnl >= tp:
+                        reason = f"触发止盈(+{tp*100:.0f}%)"
+                    if reason is not None:
+                        px_use = ref_px if np.isfinite(ref_px) and ref_px > 0 else td["rec_buy_px"]
+                        v = sh * px_use
+                        est_cash += v - sell_cost(v)
+                        sold_indices.add(j)
+                        sim_slots[s] = None
+                        sells.append(
+                            {
+                                "leg": cfg["leg"],
+                                "slot": s,
+                                "code": codes[j],
+                                "name": names.get(codes[j], ""),
+                                "shares": int(sh),
+                                "ref_px": round(px_use, 4),
+                                "reason": reason,
+                            }
+                        )
+
+        for s in s_list[act:]:
+            pos = sim_slots[s]
+            if pos is None:
+                continue
+            j, sh, ep, pk, td = pos
+            ref_px = float(raw_c_ff[last_idx, j])
+            px_use = ref_px if np.isfinite(ref_px) and ref_px > 0 else td["rec_buy_px"]
+            v = sh * px_use
+            est_cash += v - sell_cost(v)
+            sold_indices.add(j)
+            sim_slots[s] = None
+            sells.append(
+                {
+                    "leg": cfg["leg"],
+                    "slot": s,
+                    "code": codes[j],
+                    "name": names.get(codes[j], ""),
+                    "shares": int(sh),
+                    "ref_px": round(px_use, 4),
+                    "reason": "P15择时清仓",
+                }
+            )
+
+    # 2) Rank pool at last_idx and check hold_buffer if next_is_chk
+    leg_ranked: list[tuple[list[int], dict[str, Any], np.ndarray, dict[int, int]]] = []
+    for s_list, cfg, act in leg_state:
+        active_s = s_list[:act]
+        mc, sc, rc = mcap[last_idx], cfg["score_mat"][last_idx], raw_c[last_idx]
+        val = (
+            univ_mask
+            & (~st_mask[last_idx])
+            & seas[last_idx]
+            & np.isfinite(mc)
+            & (mc > 0)
+            & np.isfinite(sc)
+            & np.isfinite(rc)
+            & (rc >= MIN_PRICE)
+            & (rc <= MAX_PRICE)
+        )
+        if cfg.get("min_trad20", 0) > 0:
+            val = val & (trad20_cnt[last_idx] >= cfg["min_trad20"])
+        if cfg.get("min_adv20", 0.0) > 0:
+            val = val & np.isfinite(adv20[last_idx]) & (adv20[last_idx] >= cfg["min_adv20"])
+
+        ranked = np.array([], dtype=int)
+        rank_map: dict[int, int] = {}
+        if val.sum() >= 50:
+            sz = cfg.get("size", (0.0, 0.10))
+            lo, hi = np.quantile(mc[val], [sz[0], sz[1]])
+            idxs = np.where(val & (mc >= lo) & (mc <= hi))[0]
+            if len(idxs):
+                ranked = idxs[np.argsort(-sc[idxs])]
+                rank_map = {int(j): r_i for r_i, j in enumerate(ranked, 1)}
+                if act > 0 and next_is_chk:
+                    keep = set(int(x) for x in ranked[: cfg["hold_buffer"]])
+                    for s in active_s:
+                        pos = sim_slots[s]
+                        if pos is not None and pos[0] not in keep:
+                            j, sh, ep, pk, td = pos
+                            ref_px = float(raw_c_ff[last_idx, j])
+                            px_use = ref_px if np.isfinite(ref_px) and ref_px > 0 else td["rec_buy_px"]
+                            v = sh * px_use
+                            est_cash += v - sell_cost(v)
+                            sold_indices.add(j)
+                            sim_slots[s] = None
+                            cur_rk = rank_map.get(j)
+                            rk_note = f"第{cur_rk}名" if cur_rk is not None else "已出池"
+                            sells.append(
+                                {
+                                    "leg": cfg["leg"],
+                                    "slot": s,
+                                    "code": codes[j],
+                                    "name": names.get(codes[j], ""),
+                                    "shares": int(sh),
+                                    "ref_px": round(px_use, 4),
+                                    "reason": f"跌出前{cfg['hold_buffer']}淘汰({rk_note})",
+                                }
+                            )
+        leg_ranked.append((active_s, cfg, ranked, rank_map))
+
+    # 3) Expected buys for empty active slots & remaining holds
+    n_total = sum(cfg["n_slots"] for _, cfg in legs)
+    total_need = sum(sum(1 for s in active_s if sim_slots[s] is None) for active_s, _, _, _ in leg_ranked)
+    held_or_sold = {p[0] for p in sim_slots if p is not None} | sold_indices
+
+    if total_need > 0 and est_cash > 1500.0:
+        rem_need = total_need
+        en = float(nav_last)
+        for active_s, cfg, ranked, _ in leg_ranked:
+            need = [s for s in active_s if sim_slots[s] is None]
+            if not need or len(ranked) == 0:
+                continue
+            cands = [
+                int(j)
+                for j in ranked[:40]
+                if int(j) not in held_or_sold
+                and np.isfinite(raw_c[last_idx, j])
+                and (MIN_PRICE <= raw_c[last_idx, j] <= MAX_PRICE)
+            ]
+            it = iter(cands)
+            for s in need:
+                bud = min(en / n_total, est_cash / max(1, rem_need))
+                for j in it:
+                    px = float(raw_c[last_idx, j])
+                    msh = int((bud * 0.992) // (px * 100.0)) * 100
+                    if msh >= 100:
+                        v = msh * px
+                        fee = buy_cost(v)
+                        if v + fee <= est_cash:
+                            est_cash -= v + fee
+                            held_or_sold.add(j)
+                            buys.append(
+                                {
+                                    "leg": cfg["leg"],
+                                    "slot": s,
+                                    "code": codes[j],
+                                    "name": names.get(codes[j], ""),
+                                    "est_shares": int(msh),
+                                    "ref_px": round(px, 4),
+                                    "est_amount": round(v, 2),
+                                    "reason": f"{cfg['leg']} 补仓",
+                                }
+                            )
+                            break
+                rem_need -= 1
+
+    for active_s, cfg, _, rank_map in leg_ranked:
+        for s in active_s:
+            pos = sim_slots[s]
+            if pos is None:
+                continue
+            j, sh, ep, pk, td = pos
+            ref_px = float(raw_c_ff[last_idx, j])
+            px_use = ref_px if np.isfinite(ref_px) and ref_px > 0 else td["rec_buy_px"]
+            holds.append(
+                {
+                    "leg": cfg["leg"],
+                    "slot": s,
+                    "code": codes[j],
+                    "name": names.get(codes[j], ""),
+                    "shares": int(sh),
+                    "ref_px": round(px_use, 4),
+                    "pool_rank": rank_map.get(j),
+                    "hold_buffer": cfg["hold_buffer"],
+                }
+            )
+
+    return {
+        "signal_asof": str(dates[last_idx].date()),
+        "next_trade_date_est": next_date_est,
+        "is_check_day": bool(next_is_chk),
+        "target_slots": 4 if next_on else 0,
+        "has_actions": bool(sells or buys),
+        "sells": sells,
+        "buys": buys,
+        "holds": holds,
+        "est_cash_after": round(est_cash, 2),
+    }
+
+
 def simulate_ts10_lv_tp(
     ctx: dict[str, Any],
     start_date: str = COMMON_START,
@@ -733,6 +979,19 @@ def simulate_ts10_lv_tp(
         "end_date": last_date_str,
     }
 
+    next_day_plan = _build_next_day_plan(
+        ctx=ctx,
+        last_idx=last_idx,
+        start_i=start_i,
+        check_offset=check_offset,
+        slip=slip,
+        legs=legs,
+        slots=slots,
+        cash=cash,
+        nav_last=float(nav_hist[last_idx]),
+        next_on=next_on,
+    )
+
     return {
         "strategy": STRATEGY_META,
         "params": {
@@ -753,6 +1012,7 @@ def simulate_ts10_lv_tp(
             "micro_r5_pct": round(r5_latest * 100.0, 2),
             "next_check_in_days": int(next_chk_in_days),
         },
+        "next_day_plan": next_day_plan,
         "latest_candidates": {
             "TS10": _top_candidates(ctx, last_idx, leg_a, top_k=8),
             "LV_TP": _top_candidates(ctx, last_idx, leg_b, top_k=8),

@@ -168,6 +168,16 @@ th.r,td.r{text-align:right}
 .rebal-date-col{width:110px;flex-shrink:0}
 .rebal-actions{display:flex;flex-wrap:wrap;gap:6px;flex:1}
 
+/* Next Day Plan */
+.plan-card{border-left:3px solid var(--accent)}
+.plan-card.has-act{border-left-color:var(--warn);background:linear-gradient(180deg,#fffdf8 0%,#ffffff 100%)}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+@media(max-width:860px){.plan-grid{grid-template-columns:1fr}}
+.plan-box{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.plan-box-head{padding:7px 11px;font-size:12px;font-weight:700;background:var(--surface-2);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.plan-holds{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hold-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);font-size:12px}
+
 .toast{position:fixed;right:20px;bottom:20px;background:var(--ink);color:#fff;padding:9px 14px;border-radius:10px;font-size:12.5px;box-shadow:0 10px 25px rgba(15,23,42,.2);display:none;z-index:50}
 </style>
 </head>
@@ -280,6 +290,22 @@ th.r,td.r{text-align:right}
         <span id="kpiRebalInfo" class="mono">调仓 — 次</span>
         <span id="kpiFeesWin" class="mono">胜率 —</span>
       </div>
+    </div>
+  </section>
+
+  <!-- Next Day Action Preview -->
+  <section class="card plan-card" id="planCard">
+    <div class="card-head" style="margin-bottom:6px">
+      <h2 class="card-title">
+        次日交易指令预览
+        <span class="tag neutral mono" id="planDateTag">—</span>
+        <span class="tag neutral" id="planTypeTag">—</span>
+      </h2>
+      <span class="muted" style="font-size:12px" id="planSummaryNote">—</span>
+    </div>
+    <div id="planBody"></div>
+    <div class="muted" style="font-size:11.5px;margin-top:8px">
+      注：由于次日尚未开盘，买入/卖出参考价取最新已收盘日价格（作为挂单与股数估算参考）；实际成交价请在成交后于下方台账填入「实际买入/卖出」，系统遵循涨停不买、跌停/停牌不卖规则。
     </div>
   </section>
 
@@ -896,10 +922,65 @@ function switchTab(tab){
 
 function renderAll(){
   renderKPIs();
+  renderNextDayPlan();
   renderChart();
   renderRebalDropdown();
   renderHoldingsAndCandidates();
   renderTradesTable();
+}
+
+function renderNextDayPlan(){
+  const p = STATE.result?.next_day_plan;
+  if (!p) return;
+  const card = $("planCard");
+  card.className = "card plan-card" + (p.has_actions ? " has-act" : "");
+  $("planDateTag").textContent = `预计 ${p.next_trade_date_est}`;
+  $("planTypeTag").textContent = p.is_check_day ? "5日检查调仓日" : "非检查日 (仅监控择时/止盈止损)";
+  $("planTypeTag").className = "tag " + (p.is_check_day ? "off" : "neutral");
+
+  const sells = p.sells || [], buys = p.buys || [], holds = p.holds || [];
+  $("planSummaryNote").textContent = p.has_actions
+    ? `预计卖出 ${sells.length} 只 · 预计买入 ${buys.length} 只 · 目标 ${p.target_slots} 槽`
+    : `预计无买卖动作 · 继续持有 ${holds.length} 只`;
+
+  let html = "";
+  if (p.has_actions){
+    const sellRows = sells.map(s => `<tr>
+      <td><b>${s.name || s.code}</b> <span class="muted mono">${s.code}</span> ${legTag(s.leg)}</td>
+      <td class="r mono">${s.shares}</td>
+      <td class="r mono">${fmtNum(s.ref_px)}</td>
+      <td class="muted">${s.reason}</td>
+    </tr>`).join("") || '<tr><td colspan="4" class="muted" style="text-align:center;padding:12px">无卖出指令</td></tr>';
+
+    const buyRows = buys.map(b => `<tr>
+      <td><b>${b.name || b.code}</b> <span class="muted mono">${b.code}</span> ${legTag(b.leg)}</td>
+      <td class="r mono">${b.est_shares}</td>
+      <td class="r mono">${fmtNum(b.ref_px)}</td>
+      <td class="r mono">¥${fmtNum(b.est_amount, 0)}</td>
+    </tr>`).join("") || '<tr><td colspan="4" class="muted" style="text-align:center;padding:12px">无买入指令</td></tr>';
+
+    html += `<div class="plan-grid">
+      <div class="plan-box">
+        <div class="plan-box-head"><span>建议卖出 (${sells.length})</span><span class="muted" style="font-weight:400">参考卖出价=最新收盘</span></div>
+        <div class="table-wrap"><table><thead><tr><th>标的</th><th class="r">股数</th><th class="r">参考卖价</th><th>原因</th></tr></thead><tbody>${sellRows}</tbody></table></div>
+      </div>
+      <div class="plan-box">
+        <div class="plan-box-head"><span>建议买入 (${buys.length})</span><span class="muted" style="font-weight:400">参考买入价=最新收盘</span></div>
+        <div class="table-wrap"><table><thead><tr><th>标的</th><th class="r">预计股数</th><th class="r">参考买价</th><th class="r">估算金额</th></tr></thead><tbody>${buyRows}</tbody></table></div>
+      </div>
+    </div>`;
+  }
+
+  if (holds.length){
+    html += `<div class="plan-holds">${holds.map(h => {
+      const rk = h.pool_rank != null ? `第${h.pool_rank}/${h.hold_buffer}名` : `出池(阈值${h.hold_buffer})`;
+      return `<div class="hold-chip">${legTag(h.leg)} <b>${h.name || h.code}</b> <span class="mono muted">${h.code}</span> <span class="mono">参考 ${fmtNum(h.ref_px)}</span> <span class="tag neutral">${rk}</span></div>`;
+    }).join("")}</div>`;
+  } else if (!p.has_actions){
+    html += `<div class="muted" style="font-size:12.5px;padding:4px 0">当前为空仓观望状态（P15 择时空仓），次日预计继续保持空仓。</div>`;
+  }
+
+  $("planBody").innerHTML = html;
 }
 
 async function runCurrentStrategy(){

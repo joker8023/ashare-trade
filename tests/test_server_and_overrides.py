@@ -58,6 +58,8 @@ class TestServerAndOverrides(unittest.TestCase):
         self.assertGreater(len(res["rebalance_dates"]), 0)
         self.assertGreater(len(res["trades"]), 0)
         self.assertIn("actual_summary", res)
+        self.assertIn("next_day_plan", res)
+        self.assertIn("next_trade_date_est", res["next_day_plan"])
 
         # Configure actual buy/sell price override on the first trade
         t0 = res["trades"][0]
